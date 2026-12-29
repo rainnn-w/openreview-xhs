@@ -158,8 +158,8 @@ export function createServer() {
       return sendJson(res, 405, { error: "Method not allowed" });
     }
 
-    // Reject obvious encoded traversal sequences before normalizing
-    if (pathname.includes("..") || req.url?.toLowerCase().includes("%2e%2e")) {
+    // Reject obvious raw or encoded traversal sequences before normalizing
+    if ((req.url || "").includes("..") || (req.url || "").toLowerCase().includes("%2e%2e")) {
       res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("Forbidden");
       return;
