@@ -27,7 +27,7 @@ OpenReview API 公开可读，且天然和小红书的社区形态高度契合�
 ## 本地运行
 
 ```bash
-git clone https://github.com/<your-username>/openreview-xhs.git
+git clone https://github.com/rainnn-w/openreview-xhs.git
 cd openreview-xhs
 python3 -m http.server 8080
 ```
