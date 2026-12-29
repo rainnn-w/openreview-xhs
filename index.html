@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小红书 - 你的科研生活指南</title>
+  <meta name="description" content="OpenReview × 小红书风格顶会论文发现与 Peer Review 浏览社区" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff2442'/%3E%3Ctext x='32' y='43' font-family='system-ui,sans-serif' font-size='28' font-weight='800' fill='white' text-anchor='middle'%3E论%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/cards.css" />
+  <link rel="stylesheet" href="css/modal.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand" id="brandHome" title="回到发现页">
+        <span class="brand-pill">小论书</span>
+        <span class="brand-sub">OpenReview</span>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z" fill="currentColor" />
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="搜索论文标题、关键词、作者、会议 (按 / 聚焦)"
+          autocomplete="off"
+        />
+        <button id="searchClear" class="icon-btn search-clear hidden" aria-label="清空搜索">×</button>
+      </div>
+
+      <div class="header-actions">
+        <button id="sourceToggle" class="pill-btn" title="切换 OpenReview 在线拉取 / 内置精选">
+          <span class="dot" id="sourceDot"></span>
+          <span id="sourceLabel">精选库</span>
+        </button>
+        <button id="themeToggle" class="icon-btn" title="切换浅色/深色模式" aria-label="切换主题">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="main-body">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" aria-label="主导航">
+        <nav class="side-nav">
+          <button class="side-item active" data-view="explore">
+            <span class="side-icon">🏠</span>
+            <span class="side-text">发现</span>
+          </button>
+          <button class="side-item" data-view="liked">
+            <span class="side-icon">❤️</span>
+            <span class="side-text">赞过</span>
+            <span class="side-count" id="likedCount">0</span>
+          </button>
+          <button class="side-item" data-view="saved">
+            <span class="side-icon">⭐</span>
+            <span class="side-text">收藏</span>
+            <span class="side-count" id="savedCount">0</span>
+          </button>
+          <button class="side-item" data-view="history">
+            <span class="side-icon">🕒</span>
+            <span class="side-text">浏览记录</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="tips-title">快捷键</div>
+          <div class="tip-row"><kbd>/</kbd><span>搜索论文</span></div>
+          <div class="tip-row"><kbd>Esc</kbd><span>关闭弹窗</span></div>
+          <div class="tip-row"><kbd>R</kbd><span>随机刷一篇</span></div>
+          <div class="tip-row"><kbd>D</kbd><span>深浅主题</span></div>
+        </div>
+      </aside>
+
+      <!-- Feed Content -->
+      <main class="feed-area">
+        <!-- Category Pills -->
+        <div class="filter-bar">
+          <div class="channel-tabs" id="channelTabs" role="tablist">
+            <button class="tab-pill active" data-channel="all">推荐</button>
+            <button class="tab-pill" data-channel="ICLR 2026">ICLR</button>
+            <button class="tab-pill" data-channel="NeurIPS 2025">NeurIPS</button>
+            <button class="tab-pill" data-channel="ICML 2025">ICML</button>
+            <button class="tab-pill" data-channel="high">8+ 神作</button>
+            <button class="tab-pill" data-channel="controversial">争议超大</button>
+            <button class="tab-pill" data-channel="oral">Oral</button>
+            <button class="tab-pill" data-channel="LLM">LLM</button>
+            <button class="tab-pill" data-channel="Agent">Agent</button>
+            <button class="tab-pill" data-channel="Vision">多模态/CV</button>
+            <button class="tab-pill" data-channel="RL">强化学习</button>
+          </div>
+
+          <div class="sort-wrap">
+            <select id="sortSelect" aria-label="排序方式">
+              <option value="hot">综合热度</option>
+              <option value="rating_desc">评分最高</option>
+              <option value="rating_asc">争议/低分优先</option>
+              <option value="variance_desc">分歧最大</option>
+              <option value="reviews_desc">评论最多</option>
+              <option value="recent">最新发布</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="viewBanner" class="view-banner hidden">
+          <span id="viewBannerText"></span>
+          <button id="viewBannerReset" class="link-btn">返回发现</button>
+        </div>
+
+        <!-- Masonry Grid -->
+        <section id="masonryGrid" class="masonry-grid" aria-live="polite"></section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-emoji">📭</div>
+          <h3>没有找到匹配的论文</h3>
+          <p>试试换个关键词，或者点击下方按钮重置筛选条件。</p>
+          <button id="resetFiltersBtn" class="primary-btn">重置筛选</button>
+        </div>
+
+        <!-- Load More -->
+        <div class="load-more-wrap">
+          <button id="loadMoreBtn" class="ghost-btn hidden">加载更多论文</button>
+          <p id="feedStats" class="feed-stats"></p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Note Detail Modal -->
+  <div id="noteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button id="modalClose" class="modal-close" aria-label="关闭">×</button>
+
+      <div class="modal-media">
+        <div class="carousel-stage" id="carouselStage"></div>
+        <button class="carousel-nav prev" id="carouselPrev" aria-label="上一张">‹</button>
+        <button class="carousel-nav next" id="carouselNext" aria-label="下一张">›</button>
+        <div class="carousel-dots" id="carouselDots"></div>
+      </div>
+
+      <div class="modal-side">
+        <div class="modal-author-bar">
+          <div class="author-info">
+            <span class="author-avatar" id="modalAvatar">A</span>
+            <div>
+              <div class="author-name" id="modalAuthors"></div>
+              <div class="author-meta" id="modalVenueMeta"></div>
+            </div>
+          </div>
+          <a id="modalExternalLink" class="follow-btn" target="_blank" rel="noopener noreferrer">OpenReview ↗</a>
+        </div>
+
+        <div class="modal-scroll">
+          <h2 id="modalTitle" class="modal-title"></h2>
+          <p id="modalTldr" class="modal-tldr"></p>
+          <p id="modalAbstract" class="modal-abstract"></p>
+          <div id="modalTags" class="modal-tags"></div>
+
+          <div class="score-strip" id="modalScoreStrip"></div>
+
+          <div class="comments-section">
+            <div class="comments-head">
+              <span id="modalCommentCount">共 0 条评审 / Rebuttal</span>
+            </div>
+            <div id="modalComments" class="comments-list"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="footer-actions">
+            <button id="modalLikeBtn" class="action-btn">
+              <span>❤️</span> <span id="modalLikeLabel">赞同</span>
+            </button>
+            <button id="modalSaveBtn" class="action-btn">
+              <span>⭐</span> <span id="modalSaveLabel">收藏</span>
+            </button>
+            <a id="modalPdfLink" class="action-btn" target="_blank" rel="noopener noreferrer">
+              <span>📄</span> PDF
+            </a>
+            <button id="modalCopyBtn" class="action-btn">
+              <span>🔗</span> 复制引用
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
