@@ -47,6 +47,83 @@
   }
 }
 
+.card-media-slot {
+  position: relative;
+}
+
+.card-hide-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 6;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(15, 17, 21, 0.56);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.16s, background 0.15s;
+}
+
+.note-card:hover .card-hide-btn,
+.card-hide-btn:focus-visible {
+  opacity: 1;
+}
+
+.card-hide-btn:hover {
+  background: rgba(239, 68, 68, 0.9);
+}
+
+/* Real Thumbnail Cover */
+.card-thumb-wrap {
+  position: relative;
+  width: 100%;
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+
+.card-thumb-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 132px;
+  max-height: 300px;
+  object-fit: cover;
+  transition: transform 0.28s ease;
+}
+
+.note-card:hover .card-thumb-img {
+  transform: scale(1.025);
+}
+
+.card-thumb-overlay {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 36px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.card-thumb-bottom {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Stylized Poster Cover Fallback */
 .card-cover {
   position: relative;
   width: 100%;
@@ -73,6 +150,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding-right: 22px;
 }
 
 .venue-badge {
@@ -80,17 +158,18 @@
   font-weight: 700;
   padding: 3px 8px;
   border-radius: var(--radius-pill);
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(0, 0, 0, 0.56);
+  color: #fff;
   backdrop-filter: blur(4px);
   letter-spacing: 0.2px;
 }
 
 .decision-badge {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 3px 7px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   color: #1f2329;
 }
 
@@ -110,6 +189,11 @@
   color: #991b1b;
 }
 
+.decision-badge.preprint {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
 .cover-body {
   position: relative;
   z-index: 1;
@@ -117,7 +201,7 @@
 }
 
 .cover-hook {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.38;
   font-weight: 800;
   letter-spacing: -0.2px;
@@ -152,12 +236,20 @@
   gap: 4px;
   padding: 3px 8px;
   border-radius: var(--radius-pill);
-  background: rgba(0, 0, 0, 0.34);
+  background: rgba(15, 17, 21, 0.62);
+  color: #fff;
   font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+
+.score-pill.star-pill {
+  background: rgba(202, 138, 4, 0.88);
 }
 
 .cover-domain {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 /* Card Footer Info */
@@ -167,7 +259,7 @@
 
 .card-title {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.45;
   font-weight: 600;
   color: var(--text-primary);
@@ -175,6 +267,51 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.card-metric-row {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.card-tag-btn {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+}
+
+.card-tag-btn:hover {
+  filter: brightness(0.95);
+}
+
+.source-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+
+.source-chip.review {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.source-chip.code {
+  background: var(--accent-green-soft);
+  color: var(--accent-green);
+}
+
+.metric-mini {
+  font-size: 11px;
+  color: var(--text-tertiary);
 }
 
 .card-meta {
@@ -192,6 +329,14 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
+  padding: 2px 4px 2px 0;
+  border-radius: var(--radius-pill);
+  text-align: left;
+}
+
+.card-author:hover .author-ellipsis {
+  color: var(--brand);
+  text-decoration: underline;
 }
 
 .mini-avatar {
@@ -223,6 +368,7 @@
   padding: 2px 6px;
   border-radius: var(--radius-pill);
   transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
 }
 
 .card-like-btn:hover {
