@@ -1,0 +1,16 @@
+{
+  "name": "openreview-xhs",
+  "version": "2.0.0",
+  "description": "小论书 · OpenReview XHS — 像刷小红书一样刷顶会论文、同行评审与每日热门研究",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "sync": "node scripts/sync-papers.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "find . -name '*.js' -o -name '*.mjs' | grep -v node_modules | xargs -n1 node --check"
+  }
+}
