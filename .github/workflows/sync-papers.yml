@@ -1,0 +1,36 @@
+name: Sync Real Paper Snapshot
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch latest papers from HuggingFace Papers API
+        run: node scripts/sync-papers.mjs
+
+      - name: Commit updated snapshot if changed
+        run: |
+          if [ -n "$(git status --porcelain data/papers.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/papers.json
+            git commit -m "chore(data): sync latest paper snapshot [skip ci]"
+            git push
+          else
+            echo "data/papers.json is already up to date."
+          fi
